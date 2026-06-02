@@ -1,0 +1,44 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content'
+import Page from '../../layouts/Page.astro'
+import Landing from '../../components/sections/Landing.astro'
+import { headerFor, pathFor, siteUrl } from '../../lib/landing.ts'
+
+export async function getStaticPaths() {
+  const entries = await getCollection('landings')
+  return entries.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry }
+  }))
+}
+
+interface Props {
+  entry: CollectionEntry<'landings'>
+}
+
+const { entry } = Astro.props
+const { Content } = await entry.render()
+const t = entry.data
+const headerItems = [
+  { href: '#features', label: { en: 'Features', es: 'Características' } },
+  { href: '#pricing', label: { en: 'Pricing', es: 'Precios' } },
+  { href: '#docs', label: { en: 'Docs', es: 'Docs' } }
+]
+const header = {
+  brand: { en: t.brand, es: t.brand },
+  cta: { en: t.hero.cta, es: t.hero.cta },
+  items: headerItems
+}
+---
+
+<Page
+  title={t.title}
+  description={t.description}
+  canonical={`${siteUrl}${pathFor(t.locale)}`}
+  header={header}
+  locale={t.locale}
+>
+  <Landing lang={t.locale}>
+    <Content slot="body" />
+  </Landing>
+</Page>

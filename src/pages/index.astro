@@ -1,0 +1,18 @@
+---
+import Page from '../layouts/Page.astro'
+import Landing from '../components/sections/Landing.astro'
+import { landing, headerFor, pathFor, siteUrl } from '../lib/landing.ts'
+
+const lang = 'en'
+const t = landing[lang]
+---
+
+<Page
+  title={t.title}
+  description={t.description}
+  canonical={`${siteUrl}${pathFor(lang)}`}
+  header={headerFor(lang)}
+  locale={lang}
+>
+  <Landing lang={lang} />
+</Page>

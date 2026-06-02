@@ -1,0 +1,28 @@
+---
+export type Plan = { name: string; price: string; cta: string; features: string[]; featured?: boolean }
+type Props = { plans: Plan[]; currency?: string }
+const { plans, currency = 'EUR' } = Astro.props
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: 'Plans',
+  offers: plans.map((p) => ({ '@type': 'Offer', name: p.name, price: p.price, priceCurrency: currency }))
+}
+---
+<section aria-label="Plans" class="grid gap-6 sm:grid-cols-3">
+  {
+    plans.map((plan) => (
+      <article class={`rounded-2xl border border-[color:var(--border)] p-6 ${plan.featured ? 'border-primary bg-[color:var(--accent)]/40' : 'bg-[color:var(--muted)]/40'}`}>
+        <h3 class="text-lg font-semibold">{plan.name}</h3>
+        <p class="mt-2 text-3xl font-black">{plan.price}</p>
+        <ul class="mt-4 list-disc pl-5 text-sm text-[color:var(--muted-foreground)]">
+          {plan.features.map((f) => <li>{f}</li>)}
+        </ul>
+        <a href="#start" class="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-[color:var(--primary)] px-5 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ring)]">
+          {plan.cta}
+        </a>
+      </article>
+    ))
+  }
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</section>

@@ -1,0 +1,27 @@
+---
+type Props = {
+  items: { q: string; a: string }[]
+}
+const { items } = Astro.props
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }))
+}
+const headingId = `faq-heading-${Math.random().toString(36).slice(2, 9)}`
+---
+{items.length > 0 && (
+  <section aria-labelledby={headingId} class="rounded-xl border border-[color:var(--border)]">
+    <h2 id={headingId} class="sr-only">FAQ</h2>
+    {items.map(({ q, a }, i) => (
+      <details class={`group/faq px-4 ${i > 0 ? 'border-t border-[color:var(--border)]' : ''}`}>
+        <summary class="flex cursor-pointer list-none items-center justify-between py-3 text-left text-sm font-medium">
+          <h3 class="text-sm font-semibold">{q}</h3>
+          <span class="transition group-open/faq:rotate-180" aria-hidden="true">v</span>
+        </summary>
+        <p class="pb-3 text-sm text-[color:var(--muted-foreground)]">{a}</p>
+      </details>
+    ))}
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </section>
+)}

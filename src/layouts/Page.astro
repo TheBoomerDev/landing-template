@@ -1,0 +1,155 @@
+---
+import '../styles/global.css'
+import { SiteHeader } from '../components/layout/SiteHeader.tsx'
+import SiteFooter from '../components/layout/SiteFooter.astro'
+import ThemeSwitch from '../components/layout/ThemeSwitch'
+import type { SiteHeaderProps } from '../components/layout/SiteHeader.tsx'
+import { pathFor } from '../lib/landing.ts'
+import type { Locale } from '../lib/landing.ts'
+
+interface Props {
+  title: string
+  description: string
+  canonical?: string
+  image?: string
+  header?: SiteHeaderProps
+  locale?: Locale
+  breadcrumbs?: { name: string; href: string }[]
+}
+
+const site = import.meta.env.PUBLIC_SITE_URL ?? Astro.site?.toString().replace(/\/$/, '') ?? 'https://theboomer.dev'
+const {
+  title,
+  description,
+  canonical,
+  image = `${site}/og/default.svg`,
+  header,
+  locale = 'en',
+  breadcrumbs
+} = Astro.props
+
+const headerProps: SiteHeaderProps = header ?? { brand: { en: 'Brand', es: 'Brand' }, cta: { en: 'Get started', es: 'Comenzar' }, items: [] }
+const canonicalUrl = canonical ?? `${site}${pathFor(locale)}`
+const enUrl = `${site}/`
+const esUrl = `${site}/es/`
+
+const orgJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': ['WebSite', 'Organization'],
+  name: title,
+  url: canonicalUrl,
+  description,
+  inLanguage: locale,
+  publisher: {
+    '@type': 'Organization',
+    name: 'Brand',
+    url: site,
+    logo: { '@type': 'ImageObject', url: `${site}/favicon.svg` }
+  }
+}
+
+const breadcrumbJsonLd = breadcrumbs && breadcrumbs.length > 0
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbs.map((b, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: b.name,
+        item: `${site}${b.href}`
+      }))
+    }
+  : null
+---
+
+<!doctype html>
+<html lang={locale} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#1d4ed8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="es" href={esUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={locale === 'es' ? 'es_ES' : 'en_US'} />
+    <meta property="og:site_name" content="Brand" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={title} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var resolved = stored === 'light' || stored === 'dark' ? stored : (prefersDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', resolved);
+          if (resolved === 'dark') document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
+
+    <script type="application/ld+json" set:html={JSON.stringify(orgJsonLd)} />
+    {breadcrumbJsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+    )}
+
+    <slot name="head" />
+  </head>
+  <body class="min-h-screen bg-background text-foreground antialiased">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground">
+      Skip to main content
+    </a>
+
+    <header class="sticky top-0 z-50 border-b border-[color:var(--border)] bg-[color:var(--background)]/90 backdrop-blur">
+      <div class="mx-auto max-w-6xl px-4 py-3">
+        <SiteHeader {...headerProps} />
+      </div>
+    </header>
+
+    <main id="main-content" class="mx-auto max-w-6xl px-4">
+      {breadcrumbs && breadcrumbs.length > 0 && (
+        <nav aria-label="Breadcrumb" class="pt-4 text-sm text-[color:var(--muted-foreground)]">
+          <ol class="flex flex-wrap items-center gap-1">
+            {breadcrumbs.map((b, i) => (
+              <li class="flex items-center gap-1">
+                {i > 0 && <span aria-hidden="true">/</span>}
+                {i < breadcrumbs.length - 1
+                  ? <a href={b.href} class="hover:text-foreground">{b.name}</a>
+                  : <span aria-current="page">{b.name}</span>}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+      <slot />
+    </main>
+
+    <SiteFooter />
+
+    <div class="fixed right-4 bottom-4 z-40">
+      <ThemeSwitch client:only="react" />
+    </div>
+  </body>
+</html>

@@ -1,0 +1,43 @@
+{
+  "name": "@boomer/landing-template",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "i18n:sync": "tsx src/i18n/sync.ts",
+    "remotion:render": "npx remotion render remotion/index.ts HeroComposition out/hero.mp4",
+    "lint:js": "eslint src"
+  },
+  "dependencies": {
+    "@astrojs/react": "^3.2.0",
+    "@astrojs/sitemap": "^3.2.1",
+    "@astrojs/tailwind": "^5.1.0",
+    "@radix-ui/react-slot": "^1.0.2",
+    "@remotion/player": "^4.0.220",
+    "astro": "^4.13.5",
+    "class-variance-authority": "^0.7.0",
+    "clsx": "^2.1.0",
+    "lucide-react": "^0.400.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.220",
+    "tailwind-merge": "^2.2.2",
+    "tailwindcss-animate": "^1.0.7",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@remotion/cli": "^4.0.220",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "eslint": "^8.57.0",
+    "tailwindcss": "^3.4.3",
+    "tsx": "^4.10.5",
+    "typescript": "^5.4.5"
+  },
+  "engines": {
+    "node": ">=18.14.1"
+  }
+}

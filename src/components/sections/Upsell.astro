@@ -1,0 +1,23 @@
+---
+import FaqAccordion from '../components/seo/FaqAccordion'
+import PricingTable from '../components/seo/PricingTable'
+---
+
+<section id="pricing" aria-labelledby="pricing-title" class="mx-auto max-w-6xl px-4 py-16">
+  <h2 id="pricing-title" class="text-2xl font-bold">Pricing</h2>
+  <PricingTable class="mt-6" />
+</section>
+
+<section id="docs" aria-labelledby="docs-title" class="mx-auto max-w-6xl px-4 py-16">
+  <h2 id="docs-title" class="text-2xl font-bold">Docs</h2>
+  <ul class="mt-4 list-disc pl-6 text-[color:var(--muted-foreground)]">
+    <li><a href="#install" class="hover:text-foreground">Install</a></li>
+    <li><a href="#deploy" class="hover:text-foreground">Deploy</a></li>
+    <li><a href="#configure" class="hover:text-foreground">Configure</a></li>
+  </ul>
+</section>
+
+<section id="faq" aria-labelledby="faq-title" class="mx-auto max-w-6xl px-4 py-16">
+  <h2 id="faq-title" class="text-2xl font-bold">FAQ</h2>
+  <FaqAccordion class="mt-6" />
+</section>
