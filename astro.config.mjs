@@ -3,7 +3,7 @@ import react from '@astrojs/react'
 import tailwind from '@astrojs/tailwind'
 import sitemap from '@astrojs/sitemap'
 
-const siteUrl = process.env.PUBLIC_SITE_URL ?? 'https://theboomer.dev'
+const siteUrl = process.env.PUBLIC_SITE_URL || 'https://theboomer.dev'
 
 export default defineConfig({
   site: siteUrl,
